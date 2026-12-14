@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Товар — TechStore</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface-2:#1f242d;
+    --text:#e8eaed; --muted:#9aa3af;
+    --accent:#4f8cff; --accent-2:#7c5cff;
+    --radius:16px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  a { color:inherit; text-decoration:none; }
+  img { display:block; max-width:100%; }
+  .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+
+  header { position:sticky; top:0; z-index:100; background:rgba(15,17,21,.85); backdrop-filter:blur(12px); border-bottom:1px solid #262b35; }
+  .nav { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .logo { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+  .logo span { background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .nav-links { display:flex; gap:28px; }
+  .nav-links a { color:var(--muted); font-size:15px; transition:color .2s; }
+  .nav-links a:hover { color:var(--text); }
+  .cart-btn { background:var(--surface-2); border:1px solid #2b313c; color:var(--text); padding:9px 16px; border-radius:10px; font-size:14px; cursor:pointer; transition:.2s; }
+  .cart-btn:hover { border-color:var(--accent); }
+
+  .breadcrumbs { padding:24px 0 0; color:var(--muted); font-size:14px; }
+  .breadcrumbs a:hover { color:var(--text); }
+
+  .product-page { display:grid; grid-template-columns:1.1fr 1fr; gap:40px; padding:30px 0 60px; }
+  .product-img { border-radius:var(--radius); overflow:hidden; background:#1e2430; border:1px solid #232833; }
+  .product-img img { width:100%; height:100%; object-fit:cover; aspect-ratio:4/3; }
+
+  /* Заглушка большого фото */
+  .product-img.img-fallback { display:flex; align-items:center; justify-content:center; padding:40px; text-align:center; background:linear-gradient(135deg,#1e2430,#171a21); aspect-ratio:4/3; }
+  .product-img.img-fallback::before { content:attr(data-name); color:var(--muted); font-size:20px; font-weight:600; }
+
+  .product-info h1 { font-size:32px; letter-spacing:-.5px; margin-bottom:10px; }
+  .product-info .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accent); background:rgba(79,140,255,.12); padding:3px 8px; border-radius:6px; margin-bottom:12px; }
+  .product-info .desc { color:var(--muted); font-size:15px; margin:16px 0 24px; }
+  .product-info .specs-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:28px; }
+  .product-info .specs-list li { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #232833; font-size:14px; }
+  .product-info .specs-list li span:first-child { color:var(--muted); }
+  .product-info .specs-list li span:last-child { font-weight:600; }
+
+  .buy-row { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  .product-info .price { font-size:32px; font-weight:800; }
+  .product-info .price small { display:block; font-size:12px; color:var(--muted); font-weight:400; }
+  .btn-primary { padding:14px 28px; border-radius:12px; border:none; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; font-size:15px; font-weight:700; cursor:pointer; transition:.2s; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(79,140,255,.35); }
+
+  footer { border-top:1px solid #232833; padding:40px 0; color:var(--muted); font-size:14px; }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:30px; }
+  .footer-grid h4 { color:var(--text); margin-bottom:12px; font-size:15px; }
+  .footer-grid ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .copy { margin-top:30px; padding-top:20px; border-top:1px solid #232833; font-size:13px; }
+
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--accent); color:#fff; padding:12px 24px; border-radius:12px; font-size:14px; opacity:0; transition:.3s; z-index:300; }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  @media (max-width:860px) {
+    .product-page { grid-template-columns:1fr; gap:24px; }
+    .nav-links { display:none; }
+    .footer-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">Tech<span>Store</span></a>
+    <nav class="nav-links">
+      <a href="index.html#catalog">Каталог</a>
+      <a href="index.html#features">Почему мы</a>
+      <a href="index.html#footer">Контакты</a>
+    </nav>
+    <a href="index.html" class="cart-btn">🛒 Корзина (<span id="cartCount">0</span>)</a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="breadcrumbs">
+    <a href="index.html">Главная</a> / <a href="index.html#catalog">Каталог</a> / <span id="crumbName"></span>
+  </div>
+  <div class="product-page" id="productPage"></div>
+</div>
+
+<div class="toast" id="toast">Товар добавлен в корзину</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:12px">Tech<span>Store</span></div>
+        <p>Витринный образец магазина компьютерной техники. Демонстрационный проект для портфолио.</p>
+      </div>
+      <div>
+        <h4>Каталог</h4>
+        <ul><li><a href="index.html#catalog">Ноутбуки</a></li><li><a href="index.html#catalog">Компьютеры</a></li><li><a href="index.html#catalog">Аксессуары</a></li></ul>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <ul><li><a href="#">8 (800) 000-00-00</a></li><li><a href="#">hello@techstore.ru</a></li><li><a href="#">Москва, ул. Примерная, 1</a></li></ul>
+      </div>
+    </div>
+    <div class="copy">© 2026 TechStore. Демонстрационный проект.</div>
+  </div>
+</footer>
+
+<script>
+  // ==== Тот же массив, что и в index.html (локальные картинки) ====
+  const products = [
+    { id:1, name:'Ноутбук UltraBook 14', category:'laptop', tag:'Хит', specs:'Core i7 · 16 ГБ · SSD 512 ГБ', price:89990,
+      img:'img/laptop1.jpg',
+      desc:'Тонкий и лёгкий ноутбук для работы и учёбы. Алюминиевый корпус, яркий IPS-экран, до 12 часов автономности.' },
+    { id:2, name:'Игровой ноутбук Raptor X', category:'laptop', tag:'Игры', specs:'RTX 4060 · 32 ГБ · 1 ТБ', price:149990,
+      img:'img/laptop2.jpg',
+      desc:'Мощный игровой ноутбук с видеокартой RTX 4060 и экраном 165 Гц. Справится с любыми современными играми.' },
+    { id:3, name:'Системный блок ProDesk', category:'pc', tag:'Для работы', specs:'Ryzen 7 · 32 ГБ · RTX 3060', price:119990,
+      img:'img/pc1.jpg',
+      desc:'Надёжный системный блок для работы с графикой и 3D. Просторный корпус, тихое охлаждение.' },
+    { id:4, name:'Мини-ПК Compact', category:'pc', tag:'Компактный', specs:'Core i5 · 16 ГБ · SSD 1 ТБ', price:64990,
+      img:'img/pc2.jpg',
+      desc:'Компактный компьютер размером с книгу. Идеален для офиса и мультимедиа, крепится за монитор.' },
+    { id:5, name:'Механическая клавиатура KX-80', category:'accessory', tag:'Аксессуар', specs:'RGB · Hot-swap · Wireless', price:8990,
+      img:'img/keyboard.jpg',
+      desc:'Механическая клавиатура с hot-swap переключателями и RGB-подсветкой. Беспроводное подключение.' },
+    { id:6, name:'Монитор 27" QHD 165 Гц', category:'accessory', tag:'Аксессуар', specs:'IPS · 2560×1440 · 165 Гц', price:34990,
+      img:'img/monitor.jpg',
+      desc:'27-дюймовый монитор с IPS-матрицей, разрешением QHD и частотой 165 Гц. Тонкие рамки, регулировка высоты.' },
+  ];
+
+  const CART_KEY = 'techstore_cart';
+  function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } }
+  function saveCart(cart) { localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCount(); }
+  function addToCart(id) {
+    const cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if (item) item.qty++; else cart.push({ id, qty:1 });
+    saveCart(cart);
+    showToast();
+  }
+  function formatPrice(p) { return p.toLocaleString('ru-RU') + ' ₽'; }
+  function updateCount() {
+    const n = getCart().reduce((s,i) => s + i.qty, 0);
+    const el = document.getElementById('cartCount');
+    if (el) el.textContent = n;
+  }
+  let toastTimer;
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const id = +params.get('id');
+  const p = products.find(x => x.id === id);
+
+  const page = document.getElementById('productPage');
+  if (!p) {
+    page.innerHTML = '<div style="grid-column:1/-1;padding:60px 0;text-align:center;color:var(--muted)">Товар не найден. <a href="index.html" style="color:var(--accent)">Вернуться в каталог</a></div>';
+  } else {
+    document.title = p.name + ' — TechStore';
+    document.getElementById('crumbName').textContent = p.name;
+
+    const specPairs = p.specs.split(' · ').map(s => {
+      const parts = s.split(' ');
+      return [parts[0], parts.slice(1).join(' ')];
+    });
+
+    page.innerHTML = `
+      <div class="product-img" id="bigImg">
+        <img src="${p.img}" alt="${p.name}"
+             onerror="this.onerror=null;document.getElementById('bigImg').classList.add('img-fallback');document.getElementById('bigImg').setAttribute('data-name','${p.name}');this.remove();">
+      </div>
+      <div class="product-info">
+        <span class="tag">${p.tag}</span>
+        <h1>${p.name}</h1>
+        <p class="desc">${p.desc}</p>
+        <ul class="specs-list">
+          ${specPairs.map(([k,v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('')}
+        </ul>
+        <div class="buy-row">
+          <div class="price">${formatPrice(p.price)}<small>в рассрочку 0%</small></div>
+          <button class="btn-primary" id="addBtn">Добавить в корзину</button>
+        </div>
+      </div>`;
+
+    document.getElementById('addBtn').addEventListener('click', () => addToCart(p.id));
+  }
+
+  updateCount();
+</script>
+</body>
+</html>

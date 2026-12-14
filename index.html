@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore — компьютеры и ноутбуки</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface-2:#1f242d;
+    --text:#e8eaed; --muted:#9aa3af;
+    --accent:#4f8cff; --accent-2:#7c5cff;
+    --radius:16px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  a { color:inherit; text-decoration:none; }
+  img { display:block; max-width:100%; }
+  .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+
+  header { position:sticky; top:0; z-index:100; background:rgba(15,17,21,.85); backdrop-filter:blur(12px); border-bottom:1px solid #262b35; }
+  .nav { display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .logo { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+  .logo span { background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .nav-links { display:flex; gap:28px; }
+  .nav-links a { color:var(--muted); font-size:15px; transition:color .2s; }
+  .nav-links a:hover { color:var(--text); }
+  .cart-btn { background:var(--surface-2); border:1px solid #2b313c; color:var(--text); padding:9px 16px; border-radius:10px; font-size:14px; cursor:pointer; transition:.2s; }
+  .cart-btn:hover { border-color:var(--accent); }
+
+  .hero { padding:70px 0 50px; background:radial-gradient(1200px 400px at 20% -10%,rgba(79,140,255,.18),transparent 60%), radial-gradient(900px 400px at 90% 0%,rgba(124,92,255,.14),transparent 60%); }
+  .hero h1 { font-size:clamp(32px,5vw,54px); line-height:1.1; font-weight:800; letter-spacing:-1px; max-width:720px; }
+  .hero h1 span { background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { color:var(--muted); font-size:18px; margin:18px 0 28px; max-width:560px; }
+  .btn { padding:13px 26px; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; border:none; transition:.2s; }
+  .btn-primary { background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(79,140,255,.35); }
+
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; padding:20px 0 40px; }
+  .feature { background:var(--surface); border:1px solid #232833; border-radius:var(--radius); padding:22px; }
+  .feature .icon { font-size:24px; margin-bottom:10px; }
+  .feature h3 { font-size:16px; margin-bottom:6px; }
+  .feature p { color:var(--muted); font-size:14px; }
+
+  .section-head { display:flex; align-items:end; justify-content:space-between; margin:40px 0 24px; flex-wrap:wrap; gap:12px; }
+  .section-head h2 { font-size:28px; letter-spacing:-.5px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter { background:var(--surface); border:1px solid #262b35; color:var(--muted); padding:7px 14px; border-radius:999px; font-size:13px; cursor:pointer; transition:.2s; }
+  .filter.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+  .products { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; padding-bottom:60px; }
+  .card { background:var(--surface); border:1px solid #232833; border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; transition:.25s; }
+  .card:hover { transform:translateY(-4px); border-color:#33405a; box-shadow:0 12px 32px rgba(0,0,0,.35); }
+  .card-img { height:190px; overflow:hidden; background:#1e2430; display:block; }
+  .card-img img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+  .card:hover .card-img img { transform:scale(1.06); }
+
+  .card-img.img-fallback { display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; background:linear-gradient(135deg,#1e2430,#171a21); }
+  .card-img.img-fallback::before { content:attr(data-name); color:var(--muted); font-size:14px; font-weight:600; }
+
+  .card-body { padding:16px; display:flex; flex-direction:column; flex:1; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--accent); background:rgba(79,140,255,.12); padding:3px 8px; border-radius:6px; margin-bottom:8px; align-self:flex-start; }
+  .card h3 { font-size:16px; margin-bottom:6px; }
+  .card h3 a:hover { color:var(--accent); }
+  .specs { color:var(--muted); font-size:13px; margin-bottom:14px; flex:1; }
+  .card-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .price { font-size:20px; font-weight:800; }
+  .price small { display:block; font-size:11px; color:var(--muted); font-weight:400; }
+  .add-btn { background:var(--surface-2); border:1px solid #2b313c; color:var(--text); padding:8px 14px; border-radius:10px; font-size:13px; cursor:pointer; transition:.2s; white-space:nowrap; }
+  .add-btn:hover { background:var(--accent); border-color:var(--accent); }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); opacity:0; pointer-events:none; transition:.3s; z-index:200; }
+  .overlay.open { opacity:1; pointer-events:auto; }
+  .drawer { position:fixed; top:0; right:0; width:420px; max-width:100%; height:100%; background:var(--surface); border-left:1px solid #262b35; z-index:201; transform:translateX(100%); transition:transform .3s; display:flex; flex-direction:column; overflow-y:auto; }
+  .drawer.open { transform:translateX(0); }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:20px; border-bottom:1px solid #262b35; flex-shrink:0; }
+  .drawer-head h3 { font-size:18px; }
+  .close-btn { background:none; border:none; color:var(--muted); font-size:26px; cursor:pointer; line-height:1; }
+  .close-btn:hover { color:var(--text); }
+  .drawer-body { flex:1 1 auto; padding:16px 20px; }
+  .cart-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid #232833; }
+  .cart-item img { width:64px; height:64px; object-fit:cover; border-radius:10px; background:#1e2430; }
+  .cart-thumb-fallback { width:64px; height:64px; border-radius:10px; background:#1e2430; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .cart-item-info { flex:1; }
+  .cart-item-info h4 { font-size:14px; margin-bottom:4px; }
+  .cart-item-info .ci-price { color:var(--muted); font-size:13px; }
+  .qty { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .qty button { width:24px; height:24px; border-radius:6px; background:var(--surface-2); border:1px solid #2b313c; color:var(--text); cursor:pointer; font-size:14px; line-height:1; }
+  .qty button:hover { border-color:var(--accent); }
+  .qty span { font-size:14px; min-width:20px; text-align:center; }
+  .remove { background:none; border:none; color:#ff6b6b; font-size:12px; cursor:pointer; margin-top:6px; }
+  .drawer-foot { padding:20px; border-top:1px solid #262b35; flex-shrink:0; }
+  .total-row { display:flex; justify-content:space-between; font-size:16px; margin-bottom:14px; }
+  .total-row strong { font-size:20px; }
+  .checkout { width:100%; padding:14px; border-radius:12px; border:none; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  .checkout:hover { opacity:.9; }
+  .empty { color:var(--muted); text-align:center; padding:40px 0; font-size:14px; }
+
+  .delivery-section { padding:16px 0; border-top:1px solid #232833; }
+  .delivery-section h4 { font-size:14px; margin-bottom:10px; color:var(--text); }
+  .delivery-options { display:flex; flex-direction:column; gap:8px; }
+  .delivery-option { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #2b313c; border-radius:10px; cursor:pointer; transition:.2s; font-size:14px; }
+  .delivery-option:hover { border-color:var(--accent); }
+  .delivery-option.selected { border-color:var(--accent); background:rgba(79,140,255,.08); }
+  .delivery-option input { accent-color:var(--accent); }
+  .pvz-select { width:100%; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid #2b313c; color:var(--text); font-size:14px; margin-top:8px; }
+  .pvz-select:focus { outline:none; border-color:var(--accent); }
+  .pvz-hint { font-size:12px; color:var(--muted); margin-top:6px; }
+
+  footer { border-top:1px solid #232833; padding:40px 0; color:var(--muted); font-size:14px; }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:30px; }
+  .footer-grid h4 { color:var(--text); margin-bottom:12px; font-size:15px; }
+  .footer-grid ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .copy { margin-top:30px; padding-top:20px; border-top:1px solid #232833; font-size:13px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--accent); color:#fff; padding:12px 24px; border-radius:12px; font-size:14px; opacity:0; transition:.3s; z-index:300; }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+  @media (max-width:760px) {
+    .nav-links { display:none; }
+    .footer-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">Tech<span>Store</span></a>
+    <nav class="nav-links">
+      <a href="#catalog">Каталог</a>
+      <a href="#features">Почему мы</a>
+      <a href="#footer">Контакты</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn">🛒 Корзина (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Компьютеры и ноутбуки <span>для работы и игр</span></h1>
+    <p>Подбор техники под ваши задачи. Официальная гарантия, доставка по всей стране, рассрочка 0%.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Смотреть каталог</button>
+  </div>
+</section>
+
+<section class="container" id="features">
+  <div class="features">
+    <div class="feature"><div class="icon">🚚</div><h3>Доставка 1–2 дня</h3><p>По всей России, бесплатно от 50 000 ₽.</p></div>
+    <div class="feature"><div class="icon">🛡️</div><h3>Гарантия 3 года</h3><p>Официальная гарантия производителя.</p></div>
+    <div class="feature"><div class="icon">💳</div><h3>Рассрочка 0%</h3><p>На 6 или 12 месяцев без переплат.</p></div>
+    <div class="feature"><div class="icon">🔧</div><h3>Настройка в подарок</h3><p>Установим ПО и проверим технику.</p></div>
+  </div>
+</section>
+
+<section class="container" id="catalog">
+  <div class="section-head">
+    <h2>Популярные товары</h2>
+    <div class="filters">
+      <button class="filter active" data-filter="all">Все</button>
+      <button class="filter" data-filter="laptop">Ноутбуки</button>
+      <button class="filter" data-filter="pc">Компьютеры</button>
+      <button class="filter" data-filter="accessory">Аксессуары</button>
+    </div>
+  </div>
+  <div class="products" id="products"></div>
+</section>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Корзина</h3>
+    <button class="close-btn" id="closeDrawer">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="delivery-section">
+      <h4>Способ получения</h4>
+      <div class="delivery-options" id="deliveryOptions">
+        <label class="delivery-option" data-service="yandex">
+          <input type="radio" name="delivery" value="yandex"> Яндекс ПВЗ
+        </label>
+        <label class="delivery-option" data-service="ozon">
+          <input type="radio" name="delivery" value="ozon"> Ozon ПВЗ
+        </label>
+        <label class="delivery-option" data-service="wb">
+          <input type="radio" name="delivery" value="wb"> Wildberries ПВЗ
+        </label>
+        <label class="delivery-option" data-service="cdek">
+          <input type="radio" name="delivery" value="cdek"> СДЭК ПВЗ
+        </label>
+        <label class="delivery-option" data-service="post">
+          <input type="radio" name="delivery" value="post"> Почта России
+        </label>
+      </div>
+      <select class="pvz-select" id="pvzSelect" disabled>
+        <option value="">Сначала выберите службу доставки</option>
+      </select>
+      <div class="pvz-hint" id="pvzHint"></div>
+    </div>
+    <div class="total-row" style="margin-top:16px">
+      <span>Итого:</span><strong id="cartTotal">0 ₽</strong>
+    </div>
+    <button class="checkout" id="checkoutBtn">Оформить заказ</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast">Товар добавлен в корзину</div>
+
+<footer id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:12px">Tech<span>Store</span></div>
+        <p>Витринный образец магазина компьютерной техники. Демонстрационный проект для портфолио.</p>
+      </div>
+      <div>
+        <h4>Каталог</h4>
+        <ul><li><a href="#catalog">Ноутбуки</a></li><li><a href="#catalog">Компьютеры</a></li><li><a href="#catalog">Аксессуары</a></li></ul>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <ul><li><a href="#">8 (800) 000-00-00</a></li><li><a href="#">hello@techstore.ru</a></li><li><a href="#">Москва, ул. Примерная, 1</a></li></ul>
+      </div>
+    </div>
+    <div class="copy">© 2026 TechStore. Демонстрационный проект.</div>
+  </div>
+</footer>
+
+<script>
+  // ==== Данные товаров (локальные картинки в папке img/) ====
+  const products = [
+    { id:1, name:'Ноутбук UltraBook 14', category:'laptop', tag:'Хит', specs:'Core i7 · 16 ГБ · SSD 512 ГБ', price:89990,
+      img:'img/laptop1.jpg',
+      desc:'Тонкий и лёгкий ноутбук для работы и учёбы. Алюминиевый корпус, яркий IPS-экран, до 12 часов автономности.' },
+    { id:2, name:'Игровой ноутбук Raptor X', category:'laptop', tag:'Игры', specs:'RTX 4060 · 32 ГБ · 1 ТБ', price:149990,
+      img:'img/laptop2.jpg',
+      desc:'Мощный игровой ноутбук с видеокартой RTX 4060 и экраном 165 Гц. Справится с любыми современными играми.' },
+    { id:3, name:'Системный блок ProDesk', category:'pc', tag:'Для работы', specs:'Ryzen 7 · 32 ГБ · RTX 3060', price:119990,
+      img:'img/pc1.jpg',
+      desc:'Надёжный системный блок для работы с графикой и 3D. Просторный корпус, тихое охлаждение.' },
+    { id:4, name:'Мини-ПК Compact', category:'pc', tag:'Компактный', specs:'Core i5 · 16 ГБ · SSD 1 ТБ', price:64990,
+      img:'img/pc2.jpg',
+      desc:'Компактный компьютер размером с книгу. Идеален для офиса и мультимедиа, крепится за монитор.' },
+    { id:5, name:'Механическая клавиатура KX-80', category:'accessory', tag:'Аксессуар', specs:'RGB · Hot-swap · Wireless', price:8990,
+      img:'img/keyboard.jpg',
+      desc:'Механическая клавиатура с hot-swap переключателями и RGB-подсветкой. Беспроводное подключение.' },
+    { id:6, name:'Монитор 27" QHD 165 Гц', category:'accessory', tag:'Аксессуар', specs:'IPS · 2560×1440 · 165 Гц', price:34990,
+      img:'img/monitor.jpg',
+      desc:'27-дюймовый монитор с IPS-матрицей, разрешением QHD и частотой 165 Гц. Тонкие рамки, регулировка высоты.' },
+  ];
+
+  // ==== Имитация ПВЗ для витринного образца ====
+  const pickupPoints = {
+    yandex: [
+      { id:'ya-1', address:'Москва, ул. Тверская, 15' },
+      { id:'ya-2', address:'Москва, Ленинский пр-т, 42' },
+      { id:'ya-3', address:'Санкт-Петербург, Невский пр-т, 100' },
+    ],
+    ozon: [
+      { id:'oz-1', address:'Москва, ул. Арбат, 22' },
+      { id:'oz-2', address:'Москва, Кутузовский пр-т, 30' },
+      { id:'oz-3', address:'Казань, ул. Баумана, 12' },
+    ],
+    wb: [
+      { id:'wb-1', address:'Москва, ул. Петровка, 8' },
+      { id:'wb-2', address:'Екатеринбург, ул. Ленина, 50' },
+      { id:'wb-3', address:'Новосибирск, Красный пр-т, 25' },
+    ],
+    cdek: [
+      { id:'cd-1', address:'Москва, ул. Мясницкая, 10' },
+      { id:'cd-2', address:'Санкт-Петербург, Лиговский пр-т, 55' },
+      { id:'cd-3', address:'Нижний Новгород, ул. Большая Покровская, 20' },
+    ],
+    post: [
+      { id:'po-1', address:'Москва, ул. Мясницкая, 26 (отделение 101000)' },
+      { id:'po-2', address:'Санкт-Петербург, ул. Марата, 10 (отделение 191025)' },
+      { id:'po-3', address:'Краснодар, ул. Красная, 150 (отделение 350000)' },
+    ],
+  };
+
+  const serviceNames = {
+    yandex:'Яндекс ПВЗ',
+    ozon:'Ozon ПВЗ',
+    wb:'Wildberries ПВЗ',
+    cdek:'СДЭК ПВЗ',
+    post:'Почта России',
+  };
+
+  let selectedService = null;
+  let selectedPvz = null;
+
+  // ---- Корзина (localStorage) ----
+  const CART_KEY = 'techstore_cart';
+  function getCart() { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { return []; } }
+  function saveCart(cart) { localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartUI(); }
+
+  function addToCart(id) {
+    const cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if (item) item.qty++; else cart.push({ id, qty:1 });
+    saveCart(cart);
+    showToast();
+  }
+  function changeQty(id, delta) {
+    let cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+    saveCart(cart);
+  }
+  function removeItem(id) { saveCart(getCart().filter(i => i.id !== id)); }
+  function formatPrice(p) { return p.toLocaleString('ru-RU') + ' ₽'; }
+
+  function updateCartUI() {
+    const cart = getCart();
+    const count = cart.reduce((s,i) => s + i.qty, 0);
+    const countEl = document.getElementById('cartCount');
+    if (countEl) countEl.textContent = count;
+
+    const body = document.getElementById('drawerBody');
+    const totalEl = document.getElementById('cartTotal');
+    if (!body) return;
+
+    if (cart.length === 0) {
+      body.innerHTML = '<div class="empty">Корзина пока пуста 🛒</div>';
+      if (totalEl) totalEl.textContent = '0 ₽';
+      return;
+    }
+    let total = 0;
+    body.innerHTML = cart.map(item => {
+      const p = products.find(x => x.id === item.id);
+      if (!p) return '';
+      total += p.price * item.qty;
+      return `
+        <div class="cart-item">
+          <img src="${p.img}" alt="${p.name}"
+               onerror="this.onerror=null;this.outerHTML='<div class=\\'cart-thumb-fallback\\'>🖼️</div>'">
+          <div class="cart-item-info">
+            <h4>${p.name}</h4>
+            <div class="ci-price">${formatPrice(p.price)}</div>
+            <div class="qty">
+              <button data-id="${p.id}" data-act="dec">−</button>
+              <span>${item.qty}</span>
+              <button data-id="${p.id}" data-act="inc">+</button>
+            </div>
+            <button class="remove" data-id="${p.id}" data-act="rm">Удалить</button>
+          </div>
+        </div>`;
+    }).join('');
+    if (totalEl) totalEl.textContent = formatPrice(total);
+  }
+
+  // ---- Рендер каталога ----
+  const grid = document.getElementById('products');
+  function render(list) {
+    grid.innerHTML = list.map(p => `
+      <div class="card">
+        <a href="product.html?id=${p.id}" class="card-img">
+          <img src="${p.img}" alt="${p.name}" loading="lazy"
+               onerror="this.onerror=null;this.parentNode.classList.add('img-fallback');this.parentNode.setAttribute('data-name','${p.name}');this.remove();">
+        </a>
+        <div class="card-body">
+          <span class="tag">${p.tag}</span>
+          <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
+          <p class="specs">${p.specs}</p>
+          <div class="card-footer">
+            <div class="price">${formatPrice(p.price)}<small>в рассрочку 0%</small></div>
+            <button class="add-btn" data-id="${p.id}">В корзину</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  render(products);
+
+  // Фильтры
+  document.querySelectorAll('.filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      render(f === 'all' ? products : products.filter(p => p.category === f));
+    });
+  });
+
+  // Добавление в корзину
+  grid.addEventListener('click', e => {
+    const btn = e.target.closest('.add-btn');
+    if (btn) addToCart(+btn.dataset.id);
+  });
+
+  // Drawer
+  const overlay = document.getElementById('overlay');
+  const drawer = document.getElementById('drawer');
+  function openDrawer() { drawer.classList.add('open'); overlay.classList.add('open'); updateCartUI(); }
+  function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  document.getElementById('cartBtn').addEventListener('click', openDrawer);
+  document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  document.getElementById('drawerBody').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = +btn.dataset.id;
+    if (btn.dataset.act === 'inc') changeQty(id, 1);
+    if (btn.dataset.act === 'dec') changeQty(id, -1);
+    if (btn.dataset.act === 'rm') removeItem(id);
+  });
+
+  // Выбор службы доставки
+  document.querySelectorAll('.delivery-option input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      selectedService = e.target.value;
+      selectedPvz = null;
+
+      document.querySelectorAll('.delivery-option').forEach(l => l.classList.remove('selected'));
+      e.target.closest('.delivery-option').classList.add('selected');
+
+      const select = document.getElementById('pvzSelect');
+      const points = pickupPoints[selectedService] || [];
+      select.disabled = false;
+      select.innerHTML = '<option value="">Выберите пункт выдачи</option>' +
+        points.map(p => `<option value="${p.id}">${p.address}</option>`).join('');
+
+      document.getElementById('pvzHint').textContent =
+        `Демо-режим: реальные ПВЗ ${serviceNames[selectedService]} подключаются через API/виджет.`;
+    });
+  });
+
+  // Выбор ПВЗ
+  document.getElementById('pvzSelect').addEventListener('change', (e) => {
+    const service = selectedService;
+    const pointId = e.target.value;
+    if (!service || !pointId) { selectedPvz = null; return; }
+    const point = pickupPoints[service].find(p => p.id === pointId);
+    selectedPvz = point || null;
+  });
+
+  // Оформление заказа
+  document.getElementById('checkoutBtn').addEventListener('click', () => {
+    const cart = getCart();
+    if (cart.length === 0) { alert('Корзина пуста'); return; }
+    if (!selectedService) { alert('Выберите службу доставки'); return; }
+    if (!selectedPvz) { alert('Выберите пункт выдачи'); return; }
+
+    const total = cart.reduce((s, item) => {
+      const p = products.find(x => x.id === item.id);
+      return s + (p ? p.price * item.qty : 0);
+    }, 0);
+
+    alert(
+      `✅ Заказ оформлен (демо)!\n\n` +
+      `Сумма: ${total.toLocaleString('ru-RU')} ₽\n` +
+      `Доставка: ${serviceNames[selectedService]}\n` +
+      `ПВЗ: ${selectedPvz.address}\n\n` +
+      `Это витринный образец. Реальная интеграция требует API-ключей и серверной части.`
+    );
+
+    saveCart([]);
+    closeDrawer();
+    selectedService = null;
+    selectedPvz = null;
+    document.querySelectorAll('.delivery-option').forEach(l => l.classList.remove('selected'));
+    document.querySelectorAll('.delivery-option input').forEach(i => i.checked = false);
+    const select = document.getElementById('pvzSelect');
+    select.innerHTML = '<option value="">Сначала выберите службу доставки</option>';
+    select.disabled = true;
+    document.getElementById('pvzHint').textContent = '';
+  });
+
+  let toastTimer;
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  updateCartUI();
+</script>
+</body>
+</html>
